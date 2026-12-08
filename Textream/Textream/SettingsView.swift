@@ -1545,7 +1545,7 @@ struct SettingsView: View {
         settings.sessionsFolder = NotchSettings.defaultSessionsFolder
         settings.remoteRequiresCode = true
         settings.remoteLocalNetworkOnly = true
-        settings.checkForUpdates = false
+        settings.checkForUpdates = true
     }
 
     private func refreshScreens() {

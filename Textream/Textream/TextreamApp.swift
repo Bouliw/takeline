@@ -45,10 +45,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Task { await SpeechLocaleSupport.load() }
 
         #if !APP_STORE
-        // Direct-download builds can check GitHub for updates, when the user
-        // turned it on: the app makes no network request otherwise.
+        // Direct-download builds ask GitHub for the latest version number, once a
+        // day at most; turned off in Settings › Advanced. No other network request.
         if NotchSettings.shared.checkForUpdates {
-            UpdateChecker.shared.checkForUpdates(silent: true)
+            UpdateChecker.shared.checkAtLaunch()
         }
         #endif
 
@@ -173,7 +173,7 @@ struct TextreamApp: App {
                 #if !APP_STORE
                 Divider()
                 Button("Check for Updates…") {
-                    UpdateChecker.shared.checkForUpdates()
+                    UpdateChecker.shared.checkNow()
                 }
                 #endif
             }

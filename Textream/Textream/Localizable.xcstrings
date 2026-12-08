@@ -197,16 +197,6 @@
         }
       }
     },
-    "Asks GitHub whether a new version exists. Takeline makes no other network request.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demande à GitHub si une nouvelle version existe. Takeline ne fait aucune autre requête réseau."
-          }
-        }
-      }
-    },
     "At the end of each reading, saves the script and its takes to a file an editing tool such as Roughcut can read.": {
       "localizations": {
         "fr": {
@@ -393,6 +383,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conversion nécessaire"
+          }
+        }
+      }
+    },
+    "Could not check for updates.\n%@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de rechercher les mises à jour.\n%@"
+          }
+        }
+      }
+    },
+    "Could not parse the release information.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les informations de la version sont illisibles."
           }
         }
       }
@@ -850,6 +860,16 @@
       }
     },
     "GitHub": {},
+    "GitHub answered with HTTP status %lld.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub a répondu avec le code HTTP %lld."
+          }
+        }
+      }
+    },
     "Glass Effect": {
       "localizations": {
         "fr": {
@@ -1316,6 +1336,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Désactivé"
+          }
+        }
+      }
+    },
+    "Once a day, asks GitHub whether a new version exists. Takeline makes no other network request.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois par jour, demande à GitHub si une nouvelle version existe. Takeline ne fait aucune autre requête réseau."
           }
         }
       }

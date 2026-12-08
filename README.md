@@ -18,7 +18,7 @@
 
 Takeline shows your script right below the MacBook notch, in a floating window, fullscreen or on another display, and highlights each word as you say it. It keeps everything Textream does and adds what you need to record videos in one go:
 
-- **100 % local.** Speech recognition runs on your Mac with Apple's SpeechAnalyzer. Audio never leaves it: when a language isn't available on the Mac, Takeline says so instead of using a server. No account, no analytics, no network request unless you turn on the update check.
+- **100 % local.** Speech recognition runs on your Mac with Apple's SpeechAnalyzer. Audio never leaves it: when a language isn't available on the Mac, Takeline says so instead of using a server. No account, no analytics: the only network request is a daily check for a new version on GitHub, which you can turn off.
 - **French, English, or both.** The language is detected from the script, and a script that mixes the two is followed in both at once. You can also pick the language by hand.
 - **Robust tracking.** It tolerates misheard words, waits while you improvise, goes back when you re-read a sentence and jumps when you skip a line. Names in the script help the recognizer spell them.
 - **Retakes.** Say "on la refait", "je reprends", "take two", "scratch that"… or simply read the sentence again: the text goes back to the start of the sentence and the retake is noted with its time. The same words inside your script or your story are ignored; when a phrase is ambiguous, Apple's on-device model decides from the context.
@@ -34,6 +34,8 @@ Takeline shows your script right below the MacBook notch, in a floating window, 
 1. Download `Takeline.dmg` from the [latest release](https://github.com/Bouliw/takeline/releases/latest), open it and drag Takeline into Applications.
 2. Open Takeline. It is not signed by an identified developer yet, so the first time macOS stops it: click **Done**, then open **System Settings › Privacy & Security**, scroll down to **Security** and click **Open Anyway**.
 3. In **Settings › Voice**, click **Install** next to each language you speak: Apple's speech model for that language is downloaded once.
+
+When a newer version is out, Takeline says so once, at launch (never over a reading), with a link to its release: download the new `Takeline.dmg` and replace the app in Applications. It asks GitHub for the latest version number at most once a day, and nothing about you or your scripts is sent; untick **Check for updates at launch** in **Settings › Advanced** to stop it. **Takeline › Check for Updates…** asks at any time.
 
 ## Features
 

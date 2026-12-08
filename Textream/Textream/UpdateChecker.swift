@@ -6,76 +6,118 @@
 //
 
 import AppKit
+import TakelineCore
 
+/// Asks GitHub for the number of the latest Takeline release, and nothing is downloaded:
+/// when a newer version is out, an alert offers its release page.
 class UpdateChecker {
     static let shared = UpdateChecker()
 
-    private let repoOwner = "Bouliw"
-    private let repoName = "takeline"
+    private enum Keys {
+        static let checkedAt = "updateCheckedAt"
+        static let announced = "updateAnnouncedVersion"
+    }
+
+    private enum Answer {
+        case latest(String)
+        case status(Int)
+        case unreadable
+        case failed(Error)
+    }
+
+    /// Its own session: no cookies or cache kept, and the whole exchange bounded in time.
+    private let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 10
+        configuration.timeoutIntervalForResource = 15
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: configuration)
+    }()
+
+    private var checking = false
 
     private var currentVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
     }
 
-    /// Check GitHub for the latest release and prompt the user if an update is available.
-    func checkForUpdates(silent: Bool = false) {
-        let urlString = "https://api.github.com/repos/\(repoOwner)/\(repoName)/releases/latest"
-        guard let url = URL(string: urlString) else { return }
-
-        var request = URLRequest(url: url)
-        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.timeoutInterval = 10
-
-        URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
-            guard let self else { return }
-
-            DispatchQueue.main.async {
-                if let error {
-                    if !silent {
-                        self.showError("Could not check for updates.\n\(error.localizedDescription)")
-                    }
-                    return
-                }
-
-                guard let data,
-                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let tagName = json["tag_name"] as? String,
-                      let htmlURL = json["html_url"] as? String else {
-                    if !silent {
-                        self.showError("Could not parse the release information.")
-                    }
-                    return
-                }
-
-                let latestVersion = tagName.hasPrefix("v") ? String(tagName.dropFirst()) : tagName
-
-                if self.isVersion(latestVersion, newerThan: self.currentVersion) {
-                    self.showUpdateAvailable(latestVersion: latestVersion, releaseURL: htmlURL)
-                } else if !silent {
-                    self.showUpToDate()
-                }
-            }
-        }.resume()
+    /// Whether the prompter is in use: an alert now would cover it and could end up in a recording.
+    private var isReading: Bool {
+        let service = TextreamService.shared
+        return service.launchedExternally || service.overlayController.isShowing || service.directorIsReading
     }
 
-    // MARK: - Version comparison
-
-    private func isVersion(_ remote: String, newerThan local: String) -> Bool {
-        let r = remote.split(separator: ".").compactMap { Int($0) }
-        let l = local.split(separator: ".").compactMap { Int($0) }
-        let count = max(r.count, l.count)
-        for i in 0..<count {
-            let rv = i < r.count ? r[i] : 0
-            let lv = i < l.count ? l[i] : 0
-            if rv > lv { return true }
-            if rv < lv { return false }
+    /// The automatic check at launch: at most once a day, silent when nothing is new or GitHub can't be reached,
+    /// each new version announced once, and never over a reading (the next launch tries again).
+    func checkAtLaunch() {
+        let defaults = UserDefaults.standard
+        guard !checking, UpdateCheck.isDue(lastCheck: defaults.object(forKey: Keys.checkedAt) as? Date) else { return }
+        checking = true
+        Task {
+            defer { checking = false }
+            // Offline, or no readable answer: the next launch tries again.
+            guard case .latest(let version) = await fetch() else { return }
+            guard UpdateCheck.shouldAnnounce(version, current: currentVersion,
+                                             alreadyAnnounced: defaults.string(forKey: Keys.announced)) else {
+                defaults.set(Date(), forKey: Keys.checkedAt)
+                return
+            }
+            guard !isReading else { return }
+            defaults.set(Date(), forKey: Keys.checkedAt)
+            defaults.set(version, forKey: Keys.announced)
+            showUpdateAvailable(latestVersion: version)
         }
-        return false
+    }
+
+    /// The check asked for from the menu: always says what it found.
+    func checkNow() {
+        guard !checking else { return }
+        checking = true
+        Task {
+            defer { checking = false }
+            switch await fetch() {
+            case .latest(let version):
+                UserDefaults.standard.set(Date(), forKey: Keys.checkedAt)
+                if UpdateCheck.isNewer(version, than: currentVersion) {
+                    UserDefaults.standard.set(version, forKey: Keys.announced)
+                    showUpdateAvailable(latestVersion: version)
+                } else {
+                    showUpToDate()
+                }
+            case .status(let code):
+                showError(String(localized: "GitHub answered with HTTP status \(code)."))
+            case .unreadable:
+                showError(String(localized: "Could not parse the release information."))
+            case .failed(let error):
+                showError(String(localized: "Could not check for updates.\n\(error.localizedDescription)"))
+            }
+        }
+    }
+
+    private func fetch() async -> Answer {
+        var request = URLRequest(url: UpdateCheck.latestRelease)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        do {
+            let (bytes, response) = try await session.bytes(for: request)
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            guard code == 200 else { return .status(code) }
+            guard response.expectedContentLength <= Int64(UpdateCheck.maxAnswer) else { return .unreadable }
+            var data = Data()
+            for try await byte in bytes {
+                data.append(byte)
+                if data.count > UpdateCheck.maxAnswer { return .unreadable }  // never read a huge answer whole
+            }
+            guard let version = UpdateCheck.version(fromRelease: data) else { return .unreadable }
+            return .latest(version)
+        } catch {
+            return .failed(error)
+        }
     }
 
     // MARK: - Alerts
 
-    private func showUpdateAvailable(latestVersion: String, releaseURL: String) {
+    private func showUpdateAvailable(latestVersion: String) {
         let alert = NSAlert()
         alert.messageText = String(localized: "Update Available")
         alert.informativeText = String(localized: "Takeline \(latestVersion) is available. You are currently running \(currentVersion).")
@@ -83,10 +125,10 @@ class UpdateChecker {
         alert.addButton(withTitle: String(localized: "Download"))
         alert.addButton(withTitle: String(localized: "Later"))
 
-        if alert.runModal() == .alertFirstButtonReturn {
-            if let url = URL(string: releaseURL) {
-                NSWorkspace.shared.open(url)
-            }
+        NSApp.activate()
+        // The page is built from the version number, never taken from the answer.
+        if alert.runModal() == .alertFirstButtonReturn, let page = UpdateCheck.page(for: latestVersion) {
+            NSWorkspace.shared.open(page)
         }
     }
 

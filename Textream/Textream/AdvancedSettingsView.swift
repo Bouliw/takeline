@@ -101,7 +101,7 @@ struct AdvancedSettingsView: View {
 
                 Toggle(isOn: $settings.checkForUpdates) {
                     detail(String(localized: "Check for updates at launch"),
-                           String(localized: "Asks GitHub whether a new version exists. Takeline makes no other network request."))
+                           String(localized: "Once a day, asks GitHub whether a new version exists. Takeline makes no other network request."))
                 }
                 .toggleStyle(.checkbox)
             }
