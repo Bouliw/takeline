@@ -623,6 +623,6 @@ class NotchSettings {
         self.wordsPerMinute = defaults.double(forKey: "wordsPerMinute")
         self.remoteRequiresCode = defaults.object(forKey: "remoteRequiresCode") as? Bool ?? true
         self.remoteLocalNetworkOnly = defaults.object(forKey: "remoteLocalNetworkOnly") as? Bool ?? true
-        self.checkForUpdates = defaults.object(forKey: "checkForUpdates") as? Bool ?? false
+        self.checkForUpdates = defaults.object(forKey: "checkForUpdates") as? Bool ?? true
     }
 }
