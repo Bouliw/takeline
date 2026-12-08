@@ -25,6 +25,10 @@ import Testing
         #expect(UpdateCheck.version(fromRelease: Data(#"{"message": "Not Found"}"#.utf8)) == nil)
         #expect(UpdateCheck.version(fromRelease: Data("[1, 2]".utf8)) == nil)
         #expect(UpdateCheck.version(fromRelease: Data("not json".utf8)) == nil)
+        var huge = Data(#"{"tag_name": "v9.0.0", "padding": ""#.utf8)
+        huge.append(Data(repeating: 0x61, count: UpdateCheck.maxAnswer))
+        huge.append(Data(#""}"#.utf8))
+        #expect(UpdateCheck.version(fromRelease: huge) == nil)
     }
 
     @Test func comparesNumberByNumber() {

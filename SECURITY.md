@@ -24,7 +24,7 @@ Please include:
 
 ### On-Device Processing
 
-All speech recognition runs on the device with Apple's SpeechAnalyzer, which never sends audio to a server; when a language isn't available on the device, Takeline reports it instead of using a server. Retake phrases are understood by Apple's on-device language model. No audio, transcript or script is sent anywhere. There are no accounts, analytics or telemetry. The only request the app makes on its own is the update check: at most once a day, it asks the GitHub releases API for the number of the latest release, and sends nothing else. It downloads nothing; the alert links to the release page on github.com, built from the version number. It can be turned off in Settings → Advanced (**Check for updates at launch**).
+All speech recognition runs on the device with Apple's SpeechAnalyzer, which never sends audio to a server; when a language isn't available on the device, Takeline reports it instead of using a server. Retake phrases are understood by Apple's on-device language model. No audio, transcript or script is sent anywhere. There are no accounts, analytics or telemetry. The only request the app makes on its own is the update check: at most once a day, it asks the GitHub releases API for the number of the latest release; the request carries only what macOS adds to any request (the app's name and version, the system version and the preferred languages), without cookies. It downloads nothing; the alert links to the release page on github.com, built from the version number. It can be turned off in Settings → Advanced (**Check for updates at launch**).
 
 ### Network Servers
 

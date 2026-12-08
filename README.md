@@ -35,7 +35,7 @@ Takeline shows your script right below the MacBook notch, in a floating window, 
 2. Open Takeline. It is not signed by an identified developer yet, so the first time macOS stops it: click **Done**, then open **System Settings › Privacy & Security**, scroll down to **Security** and click **Open Anyway**.
 3. In **Settings › Voice**, click **Install** next to each language you speak: Apple's speech model for that language is downloaded once.
 
-When a newer version is out, Takeline says so once, at launch, with a link to its release: download the new `Takeline.dmg` and replace the app in Applications. It asks GitHub for the latest version number at most once a day and sends nothing else; untick **Check for updates at launch** in **Settings › Advanced** to stop it. **Takeline › Check for Updates…** asks at any time.
+When a newer version is out, Takeline says so once, at launch (never over a reading), with a link to its release: download the new `Takeline.dmg` and replace the app in Applications. It asks GitHub for the latest version number at most once a day, and nothing about you or your scripts is sent; untick **Check for updates at launch** in **Settings › Advanced** to stop it. **Takeline › Check for Updates…** asks at any time.
 
 ## Features
 

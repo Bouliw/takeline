@@ -860,6 +860,16 @@
       }
     },
     "GitHub": {},
+    "GitHub answered with HTTP status %lld.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub a répondu avec le code HTTP %lld."
+          }
+        }
+      }
+    },
     "Glass Effect": {
       "localizations": {
         "fr": {
